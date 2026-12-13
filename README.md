@@ -193,9 +193,13 @@ Follow the `movie` package: a new Flyway migration, then entity, repository, req
 
 | Test class | Type | What it checks |
 |------------|------|----------------|
-| `MovieServiceTest` | Unit (JUnit 5 + Mockito) | TODO: for example search returns matches and an empty list when nothing matches |
-| `MovieControllerTest` | `@WebMvcTest` + MockMvc | TODO: for example `POST /api/movies` returns 400 for a blank title |
-| TODO | `@DataJpaTest` | TODO: custom search query, if you have one |
+| `MovieApiIntegrationTest` | `@SpringBootTest` + `RestTestClient`, real HTTP | The whole app with the seed data: list, search, POST, and the 400 `ProblemDetail` responses |
+| `MovieControllerTest` | `@WebMvcTest` + MockMvc, mocked service | URL and JSON field names, validation rules and the `errors` map, `ProblemDetail` format |
+| `MovieServiceTest` | `@DataJpaTest` with the seeder | Search matching (title, director, actors, genre, escaping), creating movies, trimming |
+| `MovieSeederTest` | `@DataJpaTest` | All 20 movies seeded once, whitespace trimmed, content errors kept |
+| `MovieRepositoryTest` | `@DataJpaTest` | Sort order, and that genres and actors load in the same query |
+
+Tests use an in-memory H2 database, never the dev database in `./data`.
 
 ---
 
