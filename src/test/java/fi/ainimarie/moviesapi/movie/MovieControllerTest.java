@@ -9,6 +9,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -41,5 +42,13 @@ class MovieControllerTest {
                 .andExpect(jsonPath("$[0].year").value(1986))
                 .andExpect(jsonPath("$[0].director.firstName").value("James"))
                 .andExpect(jsonPath("$[0].actors[0].lastName").value("Weaver"));
+    }
+
+    @Test
+    void passesSearchParametersToService() throws Exception {
+        mockMvc.perform(get("/api/movies/search").param("q", "russo").param("genre", "Drama"))
+                .andExpect(status().isOk());
+
+        then(movieService).should().searchMovies("russo", "Drama");
     }
 }

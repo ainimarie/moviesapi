@@ -2,6 +2,7 @@ package fi.ainimarie.moviesapi.movie;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -19,5 +20,11 @@ class MovieController {
     @GetMapping
     List<MovieResponse> findAllMovies() {
         return movieService.findAllMovies();
+    }
+
+    @GetMapping("/search")
+    List<MovieResponse> searchMovies(@RequestParam(name = "q", required = false) String searchTerm,
+                                     @RequestParam(required = false) String genre) {
+        return movieService.searchMovies(searchTerm, genre);
     }
 }
