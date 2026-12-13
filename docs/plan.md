@@ -16,6 +16,7 @@ The shared error handling (`GlobalExceptionHandler`, `ProblemDetail` format) is 
 - [ ] 6. `POST /api/movies`: add a movie, then validation (400)
   - [x] `Location` header: left out, since `GET /api/movies/{id}` is out of scope (see README "Future improvements")
   - [ ] Decide the name of the field that lists invalid fields in a 400
+  - [ ] Validation tests for inputs that now crash with a 500: `"genres": [" "]`, `"actors": [null]`, a director or actor with blank names, a missing `title` or `year`
 - [ ] 7. Integration test: one `@SpringBootTest` covering the main flows end to end
   - [ ] Include `GET /api/movies/search` with no parameters returning a 400 `ProblemDetail` (the unit tests only cover the service and the handler separately)
 - [ ] 8. OpenAPI / Swagger UI (springdoc)

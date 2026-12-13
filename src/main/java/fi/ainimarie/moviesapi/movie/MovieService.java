@@ -34,6 +34,11 @@ public class MovieService {
                 .toList();
     }
 
+    @Transactional
+    public MovieResponse createMovie(MovieRequest request) {
+        return MovieResponse.from(movieRepository.save(request.toMovie()));
+    }
+
     // "Downey_" -> "%downey\_%": % and _ from the client are matched literally, not as wildcards.
     private static String toContainsPattern(String searchTerm) {
         if (searchTerm == null || searchTerm.isBlank()) {

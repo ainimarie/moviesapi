@@ -13,6 +13,7 @@ import java.util.List;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -53,6 +54,34 @@ class MovieControllerTest {
                 .andExpect(status().isOk());
 
         then(movieService).should().searchMovies("russo", "Drama");
+    }
+
+    @Test
+    void createsMovieFromJsonAndReturns201() throws Exception {
+        MovieRequest expectedRequest = new MovieRequest("Heat", 1995, List.of("Crime"), 16, 5,
+                new PersonRequest("Michael", "Mann"), List.of(new PersonRequest("Al", "Pacino")),
+                "A detective hunts a crew of thieves.");
+        given(movieService.createMovie(expectedRequest)).willReturn(new MovieResponse(
+                21L, "Heat", 1995, List.of("Crime"), 16, 5, new PersonResponse("Michael", "Mann"),
+                List.of(new PersonResponse("Al", "Pacino")), "A detective hunts a crew of thieves."));
+
+        mockMvc.perform(post("/api/movies")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "Heat",
+                                  "year": 1995,
+                                  "genres": ["Crime"],
+                                  "ageLimit": 16,
+                                  "rating": 5,
+                                  "director": {"firstName": "Michael", "lastName": "Mann"},
+                                  "actors": [{"firstName": "Al", "lastName": "Pacino"}],
+                                  "synopsis": "A detective hunts a crew of thieves."
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(21))
+                .andExpect(jsonPath("$.title").value("Heat"));
     }
 
     @Test

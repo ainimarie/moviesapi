@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 
 import java.io.IOException;
@@ -23,11 +24,13 @@ class MovieServiceTest {
 
     private final MovieSeeder movieSeeder;
     private final MovieService movieService;
+    private final TestEntityManager testEntityManager;
 
     @Autowired
-    MovieServiceTest(MovieSeeder movieSeeder, MovieService movieService) {
+    MovieServiceTest(MovieSeeder movieSeeder, MovieService movieService, TestEntityManager testEntityManager) {
         this.movieSeeder = movieSeeder;
         this.movieService = movieService;
+        this.testEntityManager = testEntityManager;
     }
 
     @BeforeEach
@@ -86,6 +89,49 @@ class MovieServiceTest {
     void searchesByGenreWhenTermIsBlank() {
         assertThat(titlesFor("  ", "sci-fi"))
                 .containsExactly("2001: A Space Odyssey", "Aliens", "Avengers: Endgame", "Predator");
+    }
+
+    @Test
+    void createsMovieThatAppearsInList() {
+        MovieRequest request = new MovieRequest("Heat", 1995, List.of("Crime", "Drama"), 16, 5,
+                new PersonRequest("Michael", "Mann"),
+                List.of(new PersonRequest("Al", "Pacino"), new PersonRequest("Robert", "De Niro")),
+                "A detective hunts a crew of thieves.");
+
+        MovieResponse created = movieService.createMovie(request);
+        // Empty Hibernate's cache, so the list below is read from the database, not from memory
+        testEntityManager.flush();
+        testEntityManager.clear();
+
+        assertThat(created.id()).isNotNull();
+        assertThat(movieService.findAllMovies()).contains(created);
+    }
+
+    @Test
+    void createsMovieWithOnlyTitleAndYear() {
+        MovieRequest request = new MovieRequest("Heat", 1995, null, null, null, null, null, null);
+
+        MovieResponse created = movieService.createMovie(request);
+
+        assertThat(created.ageLimit()).isNull();
+        assertThat(created.rating()).isNull();
+        assertThat(created.director()).isNull();
+        assertThat(created.synopsis()).isNull();
+        assertThat(created.genres()).isEmpty();
+        assertThat(created.actors()).isEmpty();
+    }
+
+    @Test
+    void trimsStringsInRequest() {
+        MovieRequest request = new MovieRequest("  Heat  ", 1995, List.of(" Crime "), null, null,
+                null, List.of(new PersonRequest(" Al", "Pacino ")), "   ");
+
+        MovieResponse created = movieService.createMovie(request);
+
+        assertThat(created.title()).isEqualTo("Heat");
+        assertThat(created.genres()).containsExactly("Crime");
+        assertThat(created.actors()).containsExactly(new PersonResponse("Al", "Pacino"));
+        assertThat(created.synopsis()).isNull();
     }
 
     private List<String> titlesFor(String searchTerm, String genre) {

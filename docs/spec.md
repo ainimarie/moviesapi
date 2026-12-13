@@ -24,7 +24,7 @@ Reused for the director and the actors. There is no `role` field: the field name
 
 ### `MovieRequest` (body for `POST`)
 
-All strings are trimmed before validation.
+All strings are trimmed before validation, and a blank string becomes `null` (so a blank optional `synopsis` is saved as `null`, and a blank `title` fails `@NotBlank`).
 
 | Field | Type | Rule |
 |-------|------|------|
