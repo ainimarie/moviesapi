@@ -13,7 +13,7 @@ The shared error handling (`GlobalExceptionHandler`, `ProblemDetail` format) is 
 - [x] 5. `GET /api/movies/search`
   - [x] Search by `q` and `genre`
   - [x] 400 when both are missing or blank (`GlobalExceptionHandler`, `ProblemDetail`)
-- [ ] 6. `POST /api/movies`: add a movie, then validation (400)
+- [x] 6. `POST /api/movies`: add a movie, then validation (400)
   - [x] `Location` header: left out, since `GET /api/movies/{id}` is out of scope (see README "Future improvements")
   - [x] Invalid fields: an `errors` map from field path to message (see spec "Errors")
   - [x] Validation tests for inputs that crashed with a 500: `"genres": [" "]`, `"actors": [null]`, a director or actor with blank names, a missing `title` or `year`
