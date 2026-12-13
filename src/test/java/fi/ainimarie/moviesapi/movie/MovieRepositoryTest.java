@@ -48,24 +48,6 @@ class MovieRepositoryTest {
                 new Person("Bill", "Paxton"));
     }
 
-    @Test
-    void savesMovieWithOnlyRequiredFields() {
-        Movie movie = new Movie("Tolkien", 2019, null, null, null, null, List.of(), List.of());
-
-        Long id = movieRepository.save(movie).getId();
-        clearPersistenceContext();
-        Movie loaded = movieRepository.findById(id).orElseThrow();
-
-        assertThat(loaded.getTitle()).isEqualTo("Tolkien");
-        assertThat(loaded.getYear()).isEqualTo(2019);
-        assertThat(loaded.getAgeLimit()).isNull();
-        assertThat(loaded.getRating()).isNull();
-        assertThat(loaded.getSynopsis()).isNull();
-        assertThat(loaded.getDirector()).isNull();
-        assertThat(loaded.getGenres()).isEmpty();
-        assertThat(loaded.getActors()).isEmpty();
-    }
-
     // Writes pending changes and empties the first-level cache,
     // so the next read really comes from the database.
     private void clearPersistenceContext() {

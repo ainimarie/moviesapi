@@ -82,6 +82,7 @@ Errors use `ProblemDetail` JSON (`type`, `title`, `status`, `detail`). A 400 for
 - **Validation:** rules from section 1, otherwise `400`.
 - **Checks:**
   - A valid body returns `201`, and the new movie then shows up in `GET /api/movies`.
+  - A body with only `title` and `year` returns `201`, with `null` and `[]` for the optional fields.
   - A blank `title` returns `400`, and the error names the `title` field.
   - A missing `year` returns `400`.
   - `ageLimit: 15` returns `400`.
