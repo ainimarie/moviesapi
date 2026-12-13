@@ -1,5 +1,6 @@
 package fi.ainimarie.moviesapi.movie;
 
+import fi.ainimarie.moviesapi.common.BadRequestException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +24,12 @@ public class MovieService {
 
     @Transactional(readOnly = true)
     public List<MovieResponse> searchMovies(String searchTerm, String genre) {
-        return movieRepository.searchMovies(toContainsPattern(searchTerm), toLowerCaseOrNull(genre)).stream()
+        String lowerCaseLikePattern = toContainsPattern(searchTerm);
+        String lowerCaseGenre = toLowerCaseOrNull(genre);
+        if (lowerCaseLikePattern == null && lowerCaseGenre == null) {
+            throw new BadRequestException("Give a search term (q), a genre, or both.");
+        }
+        return movieRepository.searchMovies(lowerCaseLikePattern, lowerCaseGenre).stream()
                 .map(MovieResponse::from)
                 .toList();
     }

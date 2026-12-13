@@ -1,5 +1,6 @@
 package fi.ainimarie.moviesapi.movie;
 
+import fi.ainimarie.moviesapi.common.BadRequestException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,7 @@ import java.io.IOException;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Tests the service and the search query together on the real seed data.
@@ -70,6 +72,20 @@ class MovieServiceTest {
     @Test
     void matchesWildcardCharactersLiterally() {
         assertThat(titlesFor("%", null)).isEmpty();
+    }
+
+    @Test
+    void rejectsSearchWithoutTermOrGenre() {
+        assertThatThrownBy(() -> movieService.searchMovies(null, null))
+                .isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> movieService.searchMovies("  ", ""))
+                .isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
+    void searchesByGenreWhenTermIsBlank() {
+        assertThat(titlesFor("  ", "sci-fi"))
+                .containsExactly("2001: A Space Odyssey", "Aliens", "Avengers: Endgame", "Predator");
     }
 
     private List<String> titlesFor(String searchTerm, String genre) {
