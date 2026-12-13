@@ -51,7 +51,9 @@ class MovieController {
 
 ## Testing
 - Use `@WebMvcTest` for controllers, `@DataJpaTest` for repositories, and `@SpringBootTest` only for full-flow tests.
-- Add or update tests with every behavior change.
+- Add or update tests with every behavior change. Each plan step gets its unit tests (`@WebMvcTest`, `@DataJpaTest`, plain service tests). The end-to-end integration test (`@SpringBootTest`) is written last, as its own plan step.
+- Run the tests after each bigger logic change, not only before committing. Run a single test class when that's enough.
+- Tests never use the dev database (`./data/movies`). `@SpringBootTest` classes use `@ActiveProfiles("test")`, which switches to an in-memory H2 (`src/test/resources/application-test.properties`). `@DataJpaTest` uses an in-memory database by default.
 - Before writing tests, list the planned test cases for review: name, scenario (given/when/then) and why it matters. Write them only after approval.
 - Test real scenarios a client or the business would hit. No tests that only re-assert the mock setup or test the framework itself.
 

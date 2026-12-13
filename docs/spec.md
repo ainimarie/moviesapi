@@ -1,6 +1,6 @@
 # Spec: Movies API
 
-A REST API for listing, searching, adding and replacing movies. JSON in and out. The data is seeded from `movies-compact.json` (20 movies).
+A REST API for listing, searching and adding movies. JSON in and out. The data is seeded from `movies-compact.json` (20 movies).
 
 ## 1. Data
 
@@ -10,7 +10,7 @@ On startup, if the `movie` table is empty, load every movie from `movies-compact
 
 - JSON `name` maps to `title`. All other fields keep their JSON names.
 - Trim every string (title, genres, names, synopsis). The seed has leading spaces in last names, e.g. `" Downey Jr."`.
-- Do **not** correct content. Wrong years, typos (`"Familty"`) and non-standard age limits (`8`, `15`) are loaded as they are. The user fixes them with `PUT`.
+- Do **not** correct content. Wrong years, typos (`"Familty"`) and non-standard age limits (`8`, `15`) are loaded as they are. A person has to review them; the API has no update endpoint yet (see README "Future improvements").
 - The seed is not validated against the `MovieRequest` rules, so seeded movies may hold values the API would reject.
 
 ### `Person`
@@ -22,7 +22,7 @@ Reused for the director and the actors. There is no `role` field: the field name
 | `firstName` | string | required, not blank, max 100 chars |
 | `lastName` | string | required, not blank, max 100 chars |
 
-### `MovieRequest` (body for `POST` and `PUT`)
+### `MovieRequest` (body for `POST`)
 
 All strings are trimmed before validation.
 
@@ -88,16 +88,6 @@ Errors use `ProblemDetail` JSON (`type`, `title`, `status`, `detail`). A 400 for
   - `rating: 6` returns `400`.
   - `"  Title  "` is saved as `"Title"`.
 
-## 5. `PUT /api/movies/{id}`: replace
-
-- **Request:** `MovieRequest`. This is a full replace, so optional fields that are left out become empty (`null` or `[]`).
-- **Response:** `200 OK`, the updated `MovieResponse` with the same `id`.
-- **Validation:** same as `POST`. An unknown `id` gives `404`.
-- **Checks:**
-  - A valid body for an existing id returns `200`, and the next `GET /api/movies` shows the new values.
-  - An unknown id (for example `999999`) returns `404`.
-  - A blank `title` returns `400`, and nothing changes.
-
 ## Out of scope
 
-`GET /api/movies/{id}`, `DELETE`, `PATCH`, pagination, duplicate detection (`409`), auth, fixing seed data automatically. Listed in README "Future improvements".
+Updating movies (`PUT`, `PATCH`), `GET /api/movies/{id}`, `DELETE`, pagination, duplicate detection (`409`), auth, fixing seed data automatically. Listed in README "Future improvements".

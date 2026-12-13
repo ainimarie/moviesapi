@@ -60,9 +60,9 @@ When the app is running:
 | API base | http://localhost:8080 |
 | Swagger UI | http://localhost:8080/swagger-ui.html |
 | OpenAPI JSON | http://localhost:8080/v3/api-docs |
-| H2 console | TODO: http://localhost:8080/h2-console (only if enabled) |
+| H2 console | http://localhost:8080/h2-console (JDBC URL `jdbc:h2:file:./data/movies`, empty user and password) |
 
-**Database file:** TODO: path, for example `./data/movies.mv.db`. Delete the file to start over with a fresh database; the seed data is loaded again on the next start.
+**Database file:** `data/movies.mv.db` in the project folder. The path is relative to the working directory, so start the app from the project root (IntelliJ and the Maven wrapper do this by default). Delete the file to start over with a fresh database; the seed data is loaded again on the next start.
 
 ---
 
@@ -75,7 +75,6 @@ The easiest way to try the API is Swagger UI (link above). The examples below us
 | `GET` | `/api/movies` | List all movies (summary fields) |
 | `GET` | `/api/movies/search?q={term}` | Find movies that match a search term |
 | `POST` | `/api/movies` | Add a new movie |
-| `PUT` | `/api/movies/{id}` | Replace a movie's details |
 
 TODO: check paths and parameter names against the controller. Add a row if you add `GET /api/movies/{id}`.
 
@@ -131,25 +130,6 @@ Responses:
 
 TODO: list the required and optional fields of `MovieRequest`.
 
-### Update a movie
-
-`PUT` replaces the whole movie, so send every field, using the same `MovieRequest` body as `POST`.
-
-```bash
-curl -X PUT http://localhost:8080/api/movies/1 \
-  -H "Content-Type: application/json" \
-  -d '{
-        "title": "TODO",
-        "year": 0
-      }'
-```
-
-| Status | When |
-|--------|------|
-| `200 OK` | The movie was updated. The body contains the updated movie. |
-| `400 Bad Request` | Validation failed |
-| `404 Not Found` | No movie with that `id` |
-
 ### Errors
 
 All errors go through `GlobalExceptionHandler` and have the same shape:
@@ -192,11 +172,11 @@ sequenceDiagram
 ### Key decisions
 
 - **REST:** the use cases map directly to HTTP methods and are easy to try in Swagger UI.
-- **H2 in file mode:** runs with one command and no install, and data survives restarts. Not meant for production.
+- **H2 in file mode:** runs with one command and no install, and data survives restarts. The database lives in the project folder (`./data`), so run the app from the project root. Not meant for production, which would use a fixed path.
 - **Flyway + `ddl-auto=validate`:** the schema is versioned SQL, and Hibernate only checks it.
-- **One `MovieRequest` and one `MovieResponse` record:** POST and PUT take the same fields, so one request DTO is enough. The API is not tied to the entity.
+- **One `MovieRequest` and one `MovieResponse` record:** separate request and response records keep the API independent of the entity. A future `PUT` can reuse `MovieRequest`.
 - **Package by feature:** a new feature is a new package next to `movie`.
-- **Seed data is cleaned, not corrected:** the seeder trims whitespace but keeps content as is. Typos (`"Familty"`), wrong years and non-standard age limits (`8`, `15`) need a person to review them, and can be fixed with `PUT`.
+- **Seed data is cleaned, not corrected:** the seeder trims whitespace but keeps content as is. Typos (`"Familty"`), wrong years and non-standard age limits (`8`, `15`) need a person to review them. There is no update endpoint yet, see Future improvements.
 
 ### Adding a feature
 
@@ -214,7 +194,7 @@ Follow the `movie` package: a new Flyway migration, then entity, repository, req
 | Test class | Type | What it checks |
 |------------|------|----------------|
 | `MovieServiceTest` | Unit (JUnit 5 + Mockito) | TODO: for example search returns matches and an empty list when nothing matches |
-| `MovieControllerTest` | `@WebMvcTest` + MockMvc | TODO: for example `POST /api/movies` returns 400 for a blank title, `PUT` returns 404 for an unknown id |
+| `MovieControllerTest` | `@WebMvcTest` + MockMvc | TODO: for example `POST /api/movies` returns 400 for a blank title |
 | TODO | `@DataJpaTest` | TODO: custom search query, if you have one |
 
 ---
@@ -229,9 +209,12 @@ The code was written by an AI agent (Claude Code), with me reviewing it and maki
 
 Left out on purpose to keep the scope small:
 
+- **First priority: updating movies** with `PUT /api/movies/{id}` (full replace, reusing `MovieRequest`). The seed data has errors that need a person to fix them: typos (`"Familty"`), wrong years and age limits outside KAVI (`8`, `15`). Without an update endpoint, they can only be fixed directly in the database.
+- **High priority: `GET /api/movies/{id}`.** With it, `POST` could return a `Location` header pointing to the new movie, as REST convention expects. Today `POST` returns `201` and the movie in the body.
+- `PATCH /api/movies/{id}` for partial updates and `DELETE /api/movies/{id}`
 - Pagination and sorting for `GET /api/movies`
-- `PATCH /api/movies/{id}` for partial updates, and `DELETE /api/movies/{id}`
 - Better search (more fields, full-text search)
+- People as their own table: a `person` table (with details such as birth date) and a `movie_credit` join table with the role (`DIRECTOR`, `ACTOR`) and actor order. Requests refer to people by `personId`, so two people with the same name stay separate. This replaces the embedded `Person` value, where the same name is stored once per movie.
 - PostgreSQL with Testcontainers for integration tests
 - Authentication for write operations
 - Docker image and a CI pipeline (GitHub Actions)

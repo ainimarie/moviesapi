@@ -8,6 +8,7 @@
 - I know HTTP, REST and TypeScript/functional JS. Don't explain basics or obvious code.
 - Explain only non-obvious things (JPA/Hibernate behavior, Spring magic, transactions, Java-specific gotchas): ELI5 analogy + small code example.
 - When a TypeScript or functional JS comparison helps, include one.
+- When giving commands to run, put them in the exact order to run them, with any required step first. Put notes and warnings before the commands, never after them: I run commands before reading the rest.
 
 ## AI log
 - Log in batches: one row per completed plan step or finished batch of related work, not per small change. Skip trivial edits.
