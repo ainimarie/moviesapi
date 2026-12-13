@@ -1,5 +1,6 @@
 package fi.ainimarie.moviesapi.movie;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,7 +35,7 @@ class MovieController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    MovieResponse createMovie(@RequestBody MovieRequest request) {
+    MovieResponse createMovie(@Valid @RequestBody MovieRequest request) {
         return movieService.createMovie(request);
     }
 }
