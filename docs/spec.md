@@ -49,7 +49,13 @@ All strings are trimmed before validation, and a blank string becomes `null` (so
 
 ### Errors
 
-Errors use `ProblemDetail` JSON (`type`, `title`, `status`, `detail`). A 400 for validation also lists the invalid fields.
+Errors use `ProblemDetail` JSON (`type`, `title`, `status`, `detail`, `instance`). A 400 for validation also has an `errors` map from field path to message, with one message per field:
+
+```json
+{ "type": "about:blank", "title": "Bad Request", "status": 400,
+  "detail": "Some fields are invalid.", "instance": "/api/movies",
+  "errors": { "title": "must not be blank", "actors[0].lastName": "must not be blank" } }
+```
 
 ## 2. `GET /api/movies`: list all
 
