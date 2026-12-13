@@ -9,7 +9,7 @@ The shared error handling (`GlobalExceptionHandler`, `ProblemDetail` format, the
 - [x] 1. Project setup: Spring Initializr (Java 25), dependencies, in-memory test database, app starts
 - [x] 2. `Movie` entity, `Person` embeddable and Flyway migration (`@DataJpaTest`)
 - [x] 3. Seed the database from `movies-compact.json` on startup, trimming strings
-- [ ] 4. `common/WebConfig` (`/api` prefix) and `GET /api/movies`: list all movies
+- [x] 4. `common/WebConfig` (`/api` prefix) and `GET /api/movies`: list all movies
 - [ ] 5. `GET /api/movies/search`: search by `q` and `genre`, then 400 for missing parameters
 - [ ] 6. `POST /api/movies`: add a movie, then validation (400)
   - [ ] Decide on the `Location` header: `GET /api/movies/{id}` is out of scope, so the link would return 404

@@ -201,7 +201,7 @@ Follow the `movie` package: a new Flyway migration, then entity, repository, req
 
 ## How I used AI
 
-The code was written by an AI agent (Claude Code), with me reviewing it and making the decisions. The details are in [docs/ai-notes.md](docs/ai-notes.md).
+The code was written by an AI agent (Claude Code), with me reviewing it and making the decisions. The details are in [docs/ai-log.md](docs/ai-log.md).
 
 ---
 

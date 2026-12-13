@@ -1,8 +1,29 @@
 # AI log
 
-How AI was used while building this project, written as the work happens. The agent writes the code; I write
-the spec, the plan and the rules in AGENTS.md, review every diff, ask for changes or reject them, and make the
-decisions and commits.
+How AI was used while building this project. I built it with Claude Code (the CLI and the JetBrains plugin). The
+agent wrote the code. I made the decisions, set the rules it works under, and reviewed every change before keeping it.
+I only kept code that I understand and can explain.
+
+## Who did what
+
+| Me | The agent |
+|----|-----------|
+| Chose the stack and the design (REST, H2 file mode, Flyway, package by feature, DTOs) | Wrote the code, migrations and tests |
+| Wrote the spec and plan in `docs/` | Proposed changes as diffs for review |
+| Wrote the rules in `AGENTS.md` | Followed those rules |
+| Reviewed every diff, asked for changes, and rejected the ones I didn't agree with | Explained code and concepts when I asked |
+| Approved the planned test cases before they were written | Ran the build and tests |
+| Made every commit myself | Never commits or pushes |
+
+## How the agent is set up
+
+- **[AGENTS.md](../AGENTS.md):** the project rules the agent follows: stack, layering, conventions, testing rules, and what it may not do (for example commit, add dependencies without asking, or read secret files). `CLAUDE.md` points to it.
+- **[CLAUDE.local.md](../CLAUDE.local.md):** my personal preferences: communication style and how this log is kept. Usually not committed; included here so reviewers can see it.
+- **`.claude/settings.json`:** enforces some of those rules with permissions.
+- **Two agent sessions in parallel:** one implements the plan steps; a second one handles reviews, questions and documentation, so the implementation session's context stays focused on the code. Both read shared files such as this log again right before writing to them.
+- **Commits:** small and in Conventional Commits format, so the history shows how the project was built.
+
+The tables below are the log itself: what the agent did and what I decided or changed, written as the work happened.
 
 ## Planning and setup
 
@@ -32,6 +53,8 @@ created the first drafts of the project documents there.
 | Config and scope fixes | Set `spring.jpa.open-in-view=false` and explained why: lazy loading outside the service hides N+1 queries and holds a connection for the whole request. Moved the dev database back to `./data/movies` and updated `AGENTS.md`, the README and the property comments to match. Removed `PUT`, which was in the first drafts, from `docs/spec.md`, `docs/plan.md` and the README. Had added "replacing" to the README intro to match those drafts. | Chose `open-in-view=false`. Kept the dev database in the project folder, since a fixed path only matters for production. Limited scope to the assignment (list, search, add). Made updating movies the first future improvement, because seed data errors can't be fixed through the API without it. |
 | Step 2: entity and migration | Proposed the code for review first, then wrote `V1__create_movie_tables.sql` (`movie`, `movie_genre`, `movie_actor`), the `Movie` entity, a `Person` record as `@Embeddable` and `MovieRepository`. Used `release_year` because `YEAR` is reserved in H2, and `@OrderColumn` on both lists to keep actor order and avoid `MultipleBagFetchException` later. Wrote two `@DataJpaTest` tests (all fields round-trip with order kept; only required fields). The first run failed until `@Autowired` was added to the test constructor. | Approved the proposed code and test cases before they were written. Reviewed and committed. |
 | Step 3: seeding | Wrote `MovieSeeder`, an `ApplicationRunner` that loads `movies-compact.json` with Jackson 3 when the `movie` table is empty. A private `SeedMovie` record maps `name` to `title` and trims every string, but keeps content errors. Added four `@DataJpaTest` tests (all 20 seeded, no duplicates on a second run, names trimmed, content errors kept). Explained the IntelliJ nullness warning (Spring 7 uses JSpecify) with two options: `@NonNull` on one parameter, or `@NullMarked` on the package. | Kept the default exception for a missing seed file, with no custom handling or test. Chose `@NonNull` on the parameter for now. Reviewed the tests with a second agent: renamed one test to `trimsWhitespaceInSeedNames` and cut `savesMovieWithOnlyRequiredFields`. The AI kept its coverage by adding a "only title and year returns 201" check to the POST spec. |
+| Step 4: `WebConfig` and list endpoint | Wrote `common/WebConfig` (the `/api` prefix, limited to the app's own package so springdoc isn't affected), `MovieResponse` and `PersonResponse` records, `MovieService` and `MovieController` for `GET /api/movies`. Added `findAllByOrderByTitleAsc` with an `@EntityGraph`, so genres and actors load in one query (needed with `open-in-view=false`). Tests: a `@DataJpaTest` for title order and loaded lists, and a `@WebMvcTest` for the `/api` prefix and JSON shape. Left the entity-to-response mapping to the integration test. | Approved the proposal, including a separate `PersonResponse` instead of reusing the JPA `Person`. Asked to name `WebConfig` in the commit, since it's a shared concern rather than part of the endpoint, and amended the commit body. |
+| Review session: tests and AI docs | A second agent session, running alongside the implementation session, reviewed the test suite (7 tests) against the "real scenarios only" rule and suggested cutting `savesMovieWithOnlyRequiredFields` and renaming the trimming test. Merged `docs/ai-notes.md` into the top of this log ("Who did what" and the agent setup, with `CLAUDE.local.md` added), deleted `ai-notes.md` and pointed the README link here. Read the log again right before each edit so the other session's rows weren't overwritten. | Ran a second session for reviews and questions, so the implementation context stays focused. Asked for one AI document instead of two. The earlier "AI notes" row still names `ai-notes.md`, since old rows aren't rewritten. |
 
 ## What I would do differently
 
