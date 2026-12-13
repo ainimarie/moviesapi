@@ -7,7 +7,7 @@ Endpoint details and acceptance checks are in [spec.md](spec.md). Spec section 1
 The shared error handling (`GlobalExceptionHandler`, `ProblemDetail` format, the name of the field that lists invalid fields) is set up the first time it's needed, in step 5.
 
 - [x] 1. Project setup: Spring Initializr (Java 25), dependencies, in-memory test database, app starts
-- [ ] 2. `Movie` entity, `Person` embeddable and Flyway migration (`@DataJpaTest`)
+- [x] 2. `Movie` entity, `Person` embeddable and Flyway migration (`@DataJpaTest`)
 - [ ] 3. Seed the database from `movies-compact.json` on startup, trimming strings
 - [ ] 4. `common/WebConfig` (`/api` prefix) and `GET /api/movies`: list all movies
 - [ ] 5. `GET /api/movies/search`: search by `q` and `genre`, then 400 for missing parameters
