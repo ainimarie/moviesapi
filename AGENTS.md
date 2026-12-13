@@ -29,7 +29,7 @@
 - Use constructor injection only. No `@Autowired` on fields.
 - Use Java `record`s for DTOs, with separate request and response records. Don't expose JPA entities from controllers.
 - Validate input with `@Valid` and constraints such as `@NotBlank` on request records.
-- Throw the shared exceptions from `common` (`NotFoundException` → 404, `ConflictException` → 409). Don't create feature-specific exception classes. `GlobalExceptionHandler` never imports from feature packages.
+- Throw the shared exceptions from `common` (`BadRequestException` → 400, `NotFoundException` → 404, `ConflictException` → 409). Don't create feature-specific exception classes. `GlobalExceptionHandler` never imports from feature packages.
 - Change the schema only through new Flyway migrations (`V{n}__description.sql`). Never edit a migration that has already been applied. Set `spring.jpa.hibernate.ddl-auto=validate`.
 
 ```java
