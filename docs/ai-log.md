@@ -63,3 +63,7 @@ created the first drafts of the project documents there.
 ## What I would do differently
 
 - **Cross-model review:** at work I review changes with a couple of different models (for example Claude and GitHub Copilot) and look at where they disagree. Copilot isn't available on my personal machine, so here reviews used Claude models only (switching with `/model`).
+- **Look at the data before writing the spec:** the field names, the age limits and the typos only surfaced when the agent checked `movies-compact.json`, so the spec had to be rewritten.
+- **Settle scope earlier:** `PUT` went into the drafts and then came back out. Agreeing on "only what the assignment asks" up front would have saved a round of doc edits.
+- **Put style examples in `AGENTS.md`:** the Javadoc took three rounds, and one good and one bad example would have got it right the first time.
+- **Order the plan tests-first from the start:** the first plan put tests and error handling after the endpoints, and the review had to reorder it.
