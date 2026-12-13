@@ -1,5 +1,6 @@
 package fi.ainimarie.moviesapi.movie;
 
+import jakarta.persistence.PersistenceUnitUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -46,6 +47,28 @@ class MovieRepositoryTest {
                 new Person("Sigourney", "Weaver"),
                 new Person("Michael", "Biehn"),
                 new Person("Bill", "Paxton"));
+    }
+
+    @Test
+    void findsAllMoviesSortedByTitle() {
+        movieRepository.save(movieWithActor("Tolkien", new Person("Nicholas", "Hoult")));
+        movieRepository.save(movieWithActor("Aliens", new Person("Sigourney", "Weaver")));
+        movieRepository.save(movieWithActor("Ad Astra", new Person("Brad", "Pitt")));
+        clearPersistenceContext();
+
+        List<Movie> movies = movieRepository.findAllByOrderByTitleAsc();
+
+        assertThat(movies).extracting(Movie::getTitle).containsExactly("Ad Astra", "Aliens", "Tolkien");
+        PersistenceUnitUtil persistenceUnitUtil =
+                testEntityManager.getEntityManager().getEntityManagerFactory().getPersistenceUnitUtil();
+        assertThat(movies).allSatisfy(movie -> {
+            assertThat(persistenceUnitUtil.isLoaded(movie, "actors")).isTrue();
+            assertThat(persistenceUnitUtil.isLoaded(movie, "genres")).isTrue();
+        });
+    }
+
+    private Movie movieWithActor(String title, Person actor) {
+        return new Movie(title, 2019, null, null, null, null, List.of("Drama"), List.of(actor));
     }
 
     // Writes pending changes and empties the first-level cache,

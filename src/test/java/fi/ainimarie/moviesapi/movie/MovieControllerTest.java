@@ -1,0 +1,45 @@
+package fi.ainimarie.moviesapi.movie;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
+
+import static org.mockito.BDDMockito.given;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(MovieController.class)
+class MovieControllerTest {
+
+    private final MockMvc mockMvc;
+
+    @MockitoBean
+    private MovieService movieService;
+
+    @Autowired
+    MovieControllerTest(MockMvc mockMvc) {
+        this.mockMvc = mockMvc;
+    }
+
+    @Test
+    void listsAllMoviesUnderApiPrefix() throws Exception {
+        given(movieService.findAllMovies()).willReturn(List.of(new MovieResponse(
+                1L, "Aliens", 1986, List.of("Sci-fi"), 16, 5,
+                new PersonResponse("James", "Cameron"),
+                List.of(new PersonResponse("Sigourney", "Weaver")),
+                "Ripley returns to the planet.")));
+
+        mockMvc.perform(get("/api/movies"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].title").value("Aliens"))
+                .andExpect(jsonPath("$[0].year").value(1986))
+                .andExpect(jsonPath("$[0].director.firstName").value("James"))
+                .andExpect(jsonPath("$[0].actors[0].lastName").value("Weaver"));
+    }
+}
