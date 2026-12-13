@@ -10,9 +10,9 @@ The shared error handling (`GlobalExceptionHandler`, `ProblemDetail` format) is 
 - [x] 2. `Movie` entity, `Person` embeddable and Flyway migration (`@DataJpaTest`)
 - [x] 3. Seed the database from `movies-compact.json` on startup, trimming strings
 - [x] 4. `common/WebConfig` (`/api` prefix) and `GET /api/movies`: list all movies
-- [ ] 5. `GET /api/movies/search`
+- [x] 5. `GET /api/movies/search`
   - [x] Search by `q` and `genre`
-  - [ ] 400 when both are missing or blank (`GlobalExceptionHandler`, `ProblemDetail`)
+  - [x] 400 when both are missing or blank (`GlobalExceptionHandler`, `ProblemDetail`)
 - [ ] 6. `POST /api/movies`: add a movie, then validation (400)
   - [x] `Location` header: left out, since `GET /api/movies/{id}` is out of scope (see README "Future improvements")
   - [ ] Decide the name of the field that lists invalid fields in a 400
