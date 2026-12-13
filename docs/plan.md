@@ -19,7 +19,7 @@ The shared error handling (`GlobalExceptionHandler`, `ProblemDetail` format) is 
   - [x] Validation tests for inputs that crashed with a 500: `"genres": [" "]`, `"actors": [null]`, a director or actor with blank names, a missing `title` or `year`
 - [x] 7. Integration test: one `@SpringBootTest` covering the main flows end to end
   - [x] Include `GET /api/movies/search` with no parameters returning a 400 `ProblemDetail` (the unit tests only cover the service and the handler separately)
-- [ ] 8. OpenAPI / Swagger UI (springdoc)
-  - [ ] Describe allowed values in the schema: `ageLimit` (KAVI: 0 = S, 7, 12, 16, 18), `rating` (1–5)
-  - [ ] Note that seed data may hold values the API rejects (`ageLimit` 8/15, genre typos), and that there is no update endpoint yet
+- [x] 8. OpenAPI / Swagger UI (springdoc)
+  - [x] Describe allowed values in the schema: `ageLimit` (KAVI: 0 = S, 7, 12, 16, 18), `rating` (1–5)
+  - [x] Note that seed data may hold values the API rejects (`ageLimit` 8/15, genre typos), and that there is no update endpoint yet
 - [ ] 9. README and AI log final pass

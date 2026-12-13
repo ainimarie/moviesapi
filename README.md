@@ -216,7 +216,7 @@ Left out on purpose to keep the scope small:
 - **First priority: updating movies** with `PUT /api/movies/{id}` (full replace, reusing `MovieRequest`). The seed data has errors that need a person to fix them: typos (`"Familty"`), wrong years and age limits outside KAVI (`8`, `15`). Without an update endpoint, they can only be fixed directly in the database.
 - **High priority: `GET /api/movies/{id}`.** With it, `POST` could return a `Location` header pointing to the new movie, as REST convention expects. Today `POST` returns `201` and the movie in the body.
 - `PATCH /api/movies/{id}` for partial updates and `DELETE /api/movies/{id}`
-- Pagination and sorting for `GET /api/movies`
+- **Paging and sorting** for `GET /api/movies` and search, with Spring Data's `Pageable` (`?page=0&size=20&sort=title`). Watch out for one Hibernate catch: the list query loads genres and actors in the same query (`@EntityGraph`), and Hibernate can't page that in SQL, since one movie spans several rows. It loads every movie and cuts out the page in memory instead (warning `HHH90003004`), which defeats the point. Instead, load a page of movie ids first, then fetch those movies with their genres and actors.
 - Better search (more fields, full-text search)
 - People as their own table: a `person` table (with details such as birth date) and a `movie_credit` join table with the role (`DIRECTOR`, `ACTOR`) and actor order. Requests refer to people by `personId`, so two people with the same name stay separate. This replaces the embedded `Person` value, where the same name is stored once per movie.
 - PostgreSQL with Testcontainers for integration tests
