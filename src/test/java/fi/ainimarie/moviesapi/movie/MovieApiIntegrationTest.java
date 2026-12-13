@@ -93,6 +93,18 @@ class MovieApiIntegrationTest {
     }
 
     @Test
+    void servesOpenApiDocs() {
+        restTestClient.get().uri("/v3/api-docs").exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.info.title").isEqualTo("Movies API")
+                .jsonPath("$.paths['/api/movies']").exists()
+                .jsonPath("$.components.schemas.MovieRequest.properties.ageLimit.type").isEqualTo("integer")
+                .jsonPath("$.components.schemas.MovieRequest.properties.ageLimit.description")
+                .isEqualTo("Finnish KAVI age rating: 0, 7, 12, 16 or 18. 0 = S (all ages).");
+    }
+
+    @Test
     void rejectsInvalidMovieWithFieldErrors() {
         restTestClient.post().uri("/api/movies")
                 .contentType(MediaType.APPLICATION_JSON)

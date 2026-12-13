@@ -1,5 +1,6 @@
 package fi.ainimarie.moviesapi.movie;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -15,9 +16,13 @@ import java.util.List;
  */
 public record MovieRequest(
         @NotBlank @Size(max = 255) String title,
-        @NotNull @ReleaseYear Integer year,
+        @NotNull @ReleaseYear
+        @Schema(description = "1888 (the first known film, Roundhay Garden Scene) to next year", example = "1995")
+        Integer year,
         List<@NotBlank @Size(max = 50) String> genres,
-        @KaviAgeLimit Integer ageLimit,
+        @KaviAgeLimit
+        @Schema(description = "Finnish KAVI age rating: 0, 7, 12, 16 or 18. 0 = S (all ages).", example = "12")
+        Integer ageLimit,
         @Min(1) @Max(5) Integer rating,
         @Valid PersonRequest director,
         List<@NotNull @Valid PersonRequest> actors,
