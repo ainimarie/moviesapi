@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git add:*)",
+      "PowerShell(git add *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./src/main/resources/application-prod*.properties)",
+      "Read(./src/main/resources/application-prod*.yml)",
+      "Read(./src/main/resources/application-prod*.yaml)",
+      "Read(./**/*.jks)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(./**/*.jks)",
+      "Edit(./**/*.p12)",
+      "Edit(./**/*.pem)",
+      "Edit(./**/*.key)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "PowerShell(git commit *)",
+      "PowerShell(git push *)"
+    ]
+  }
+}
