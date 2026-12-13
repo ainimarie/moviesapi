@@ -78,7 +78,7 @@ Errors use `ProblemDetail` JSON (`type`, `title`, `status`, `detail`). A 400 for
 ## 4. `POST /api/movies`: add
 
 - **Request:** `MovieRequest`.
-- **Response:** `201 Created`, the saved `MovieResponse` with a new `id`, and a `Location: /api/movies/{id}` header.
+- **Response:** `201 Created`, the saved `MovieResponse` with its new `id`. No `Location` header, since `GET /api/movies/{id}` is out of scope.
 - **Validation:** rules from section 1, otherwise `400`.
 - **Checks:**
   - A valid body returns `201`, and the new movie then shows up in `GET /api/movies`.

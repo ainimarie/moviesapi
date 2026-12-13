@@ -124,7 +124,7 @@ Responses:
 
 | Status | When |
 |--------|------|
-| `201 Created` | The movie was saved. The body contains the new movie with its `id`. TODO: `Location` header? |
+| `201 Created` | The movie was saved. The body contains the new movie with its `id`. No `Location` header yet (see Future improvements). |
 | `400 Bad Request` | Validation failed, for example the title is blank |
 | `409 Conflict` | TODO: only if you treat duplicates (same title + year?) as a conflict |
 
