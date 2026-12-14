@@ -22,4 +22,4 @@ The shared error handling (`GlobalExceptionHandler`, `ProblemDetail` format) is 
 - [x] 8. OpenAPI / Swagger UI (springdoc)
   - [x] Describe allowed values in the schema: `ageLimit` (KAVI: 0 = S, 7, 12, 16, 18), `rating` (1–5)
   - [x] Note that seed data may hold values the API rejects (`ageLimit` 8/15, genre typos), and that there is no update endpoint yet
-- [ ] 9. README and AI log final pass
+- [x] 9. README and AI log final pass

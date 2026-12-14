@@ -4,8 +4,6 @@ A small REST API for listing, searching and adding movies. Built with Java 25 an
 
 The initial data comes from `movies-compact.json` and is stored in an H2 database (file mode), so the data stays between restarts.
 
-> **TODO (draft notes):** Lines marked `TODO` are placeholders. Fill them in or delete them as the code takes shape. Remove this note before you hand it in.
-
 ---
 
 ## Contents
@@ -17,6 +15,7 @@ The initial data comes from `movies-compact.json` and is stored in an H2 databas
 - [Key decisions](#key-decisions)
 - [Testing](#testing)
 - [How I used AI](#how-i-used-ai)
+- [Known issues](#known-issues)
 - [Future improvements](#future-improvements)
 
 ---
@@ -31,7 +30,7 @@ The initial data comes from `movies-compact.json` and is stored in an H2 databas
 | Schema | Flyway migrations |
 | Validation | Bean Validation (`@Valid`, `@NotBlank`, ...) |
 | API docs | springdoc OpenAPI + Swagger UI |
-| Tests | JUnit 5, Mockito, MockMvc |
+| Tests | JUnit 6, Mockito, MockMvc |
 | Build | Maven (wrapper included) |
 
 ---
@@ -68,74 +67,29 @@ When the app is running:
 
 ## API
 
-The easiest way to try the API is Swagger UI (link above). The examples below use `curl`.
+Swagger UI (link above) is the full reference: every endpoint, field, allowed value and example. It's generated from the code, so it stays up to date. You can also send requests from there.
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET` | `/api/movies` | List all movies (summary fields) |
-| `GET` | `/api/movies/search?q={term}` | Find movies that match a search term |
-| `POST` | `/api/movies` | Add a new movie |
-
-TODO: check paths and parameter names against the controller. Add a row if you add `GET /api/movies/{id}`.
-
-### List all movies
-
-```bash
-curl http://localhost:8080/api/movies
-```
-
-Example response (`200 OK`):
-
-```json
-[
-  {
-    "id": 1,
-    "title": "TODO",
-    "year": 0
-  }
-]
-```
-
-TODO: which fields does the list show? The assignment says "relevant details", so say here what you chose and why (for example: id, title, year, genres). Is the list paginated?
-
-### Search movies
-
-```bash
-curl "http://localhost:8080/api/movies/search?q=matrix"
-```
-
-- **Fields searched:** TODO (for example title only, or title + director + actors)
-- **Matching:** TODO (for example case-insensitive "contains")
-- **Empty or missing term:** TODO (`400 Bad Request` or return everything?)
-- **No matches:** `200 OK` with an empty list `[]`
-
-### Add a movie
-
-```bash
-curl -X POST http://localhost:8080/api/movies \
-  -H "Content-Type: application/json" \
-  -d '{
-        "title": "TODO",
-        "year": 0
-      }'
-```
-
-Responses:
-
-| Status | When |
-|--------|------|
-| `201 Created` | The movie was saved. The body contains the new movie with its `id`. No `Location` header yet (see Future improvements). |
-| `400 Bad Request` | Validation failed, for example the title is blank |
-| `409 Conflict` | TODO: only if you treat duplicates (same title + year?) as a conflict |
-
-TODO: list the required and optional fields of `MovieRequest`.
+| `GET` | `/api/movies` | List all movies, sorted by title |
+| `GET` | `/api/movies/search?q={term}&genre={genre}` | Search title, director and actors (`q`) and filter by genre. At least one is required. |
+| `POST` | `/api/movies` | Add a movie. Returns `201` with the saved movie. |
 
 ### Errors
 
-All errors go through `GlobalExceptionHandler` and have the same shape:
+Errors are `ProblemDetail` responses (`application/problem+json`) from `GlobalExceptionHandler`. A failed validation adds an `errors` map from field to message:
 
 ```json
-TODO: paste a real error response here (for example ProblemDetail: type, title, status, detail)
+{
+  "detail": "Some fields are invalid.",
+  "status": 400,
+  "title": "Bad Request",
+  "errors": {
+    "year": "must be between 1888 and next year",
+    "title": "must not be blank",
+    "rating": "must be less than or equal to 5"
+  }
+}
 ```
 
 ---
@@ -160,14 +114,14 @@ sequenceDiagram
     participant S as MovieService
     participant R as MovieRepository
     Client->>C: GET /api/movies/search?q=matrix
-    C->>S: search("matrix")
-    S->>R: TODO: query method
+    C->>S: searchMovies("matrix", null)
+    S->>R: searchMovies("%matrix%", null)
     R-->>S: List<Movie>
     S-->>C: List<MovieResponse>
     C-->>Client: 200 OK
 ```
 
-**Startup:** Flyway creates the schema, then a seeder loads `movies-compact.json` only if the movie table is empty, so restarts don't create duplicates. TODO: seeder class name.
+**Startup:** Flyway creates the schema, then a seeder loads `movies-compact.json` only if the movie table is empty, so restarts don't create duplicates. The seeder is `MovieSeeder`.
 
 ### Key decisions
 
@@ -193,7 +147,7 @@ Follow the `movie` package: a new Flyway migration, then entity, repository, req
 
 | Test class | Type | What it checks |
 |------------|------|----------------|
-| `MovieApiIntegrationTest` | `@SpringBootTest` + `RestTestClient`, real HTTP | The whole app with the seed data: list, search, POST, and the 400 `ProblemDetail` responses |
+| `MovieApiIntegrationTest` | `@SpringBootTest` + `RestTestClient`, real HTTP | The whole app with the seed data: list, search, POST, the 400 `ProblemDetail` responses, and the OpenAPI document |
 | `MovieControllerTest` | `@WebMvcTest` + MockMvc, mocked service | URL and JSON field names, validation rules and the `errors` map, `ProblemDetail` format |
 | `MovieServiceTest` | `@DataJpaTest` with the seeder | Search matching (title, director, actors, genre, escaping), creating movies, trimming |
 | `MovieSeederTest` | `@DataJpaTest` | All 20 movies seeded once, whitespace trimmed, content errors kept |
@@ -209,6 +163,18 @@ The code was written by an AI agent (Claude Code), with me reviewing it and maki
 
 ---
 
+## Known issues
+
+Found in a code review and not fixed yet. All findings, with suggested fixes and status, are in [docs/code-review.md](docs/code-review.md).
+
+- **The H2 console is always on** (`spring.h2.console.enabled=true` in `application.properties`). That's fine for local development, but it should move to a dev profile before the app is deployed anywhere.
+- **The title sort depends on case.** H2 compares text by case, so a title that starts with a lowercase letter sorts after `Z`. Movies with the same title also come back in no fixed order. Fix: `ORDER BY LOWER(m.title), m.id`.
+- **Lowercasing uses the JVM's default locale** (`MovieService`). On a Turkish-locale JVM, `"I"` becomes `"ı"`, and the search no longer matches the database's `LOWER`. Fix: `toLowerCase(Locale.ROOT)`.
+- **The release year check uses the server's clock and time zone** (`Year.now()` in `ReleaseYear`), so tests can't control it. Fix: inject a `Clock`.
+- **The seeder skips validation.** Seed values that are too long for a column would make startup fail with a generic database error.
+
+---
+
 ## Future improvements
 
 Left out on purpose to keep the scope small:
@@ -216,10 +182,9 @@ Left out on purpose to keep the scope small:
 - **First priority: updating movies** with `PUT /api/movies/{id}` (full replace, reusing `MovieRequest`). The seed data has errors that need a person to fix them: typos (`"Familty"`), wrong years and age limits outside KAVI (`8`, `15`). Without an update endpoint, they can only be fixed directly in the database.
 - **High priority: `GET /api/movies/{id}`.** With it, `POST` could return a `Location` header pointing to the new movie, as REST convention expects. Today `POST` returns `201` and the movie in the body.
 - `PATCH /api/movies/{id}` for partial updates and `DELETE /api/movies/{id}`
-- **Paging and sorting** for `GET /api/movies` and search, with Spring Data's `Pageable` (`?page=0&size=20&sort=title`). Watch out for one Hibernate catch: the list query loads genres and actors in the same query (`@EntityGraph`), and Hibernate can't page that in SQL, since one movie spans several rows. It loads every movie and cuts out the page in memory instead (warning `HHH90003004`), which defeats the point. Instead, load a page of movie ids first, then fetch those movies with their genres and actors.
+- **Paging and sorting** for `GET /api/movies` and search, with Spring Data's `Pageable` (`?page=0&size=20&sort=title`). The list query joins genres and actors, which Hibernate can only page in memory (`HHH90003004`), so load a page of movie ids first, then those movies (see [docs/code-review.md](docs/code-review.md), finding 5).
 - Better search (more fields, full-text search)
 - People as their own table: a `person` table (with details such as birth date) and a `movie_credit` join table with the role (`DIRECTOR`, `ACTOR`) and actor order. Requests refer to people by `personId`, so two people with the same name stay separate. This replaces the embedded `Person` value, where the same name is stored once per movie.
 - PostgreSQL with Testcontainers for integration tests
 - Authentication for write operations
 - Docker image and a CI pipeline (GitHub Actions)
-- TODO: anything else that comes up while building
